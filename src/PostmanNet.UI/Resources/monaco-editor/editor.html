@@ -1,21 +1,38 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="UTF-8">
     <style>
-        html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background-color: #1e1e1e; }
-        #container { height: 100%; width: 100%; }
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #1e1e1e;
+        }
+
+        #container {
+            height: 100%;
+            width: 100%;
+        }
     </style>
 </head>
+
 <body>
     <div id="container"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.js"></script>
+    <script src="libs/crypto-js.min.js"></script>
+    <script src="libs/ajv.min.js"></script>
+    <script src="libs/moment.min.js"></script>
+    <script src="libs/lodash.min.js"></script>
     <script>
-        require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
-        
+        require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } });
+
         var editor;
-        
-        require(['vs/editor/editor.main'], function() {
+
+        require(['vs/editor/editor.main'], function () {
             // Define pm API structure for IntelliSense
             monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({
                 noSemanticValidation: false,
@@ -97,7 +114,7 @@
                     };
                 }
             `;
-            
+
             monaco.languages.typescript.javascriptDefaults.addExtraLib(pmLibSource, 'pm.d.ts');
 
             editor = monaco.editor.create(document.getElementById('container'), {
@@ -118,9 +135,9 @@
 
             // Send value changes back to C#
             editor.getModel().onDidChangeContent((e) => {
-                window.chrome.webview.postMessage({ 
-                    type: 'CHANGED', 
-                    value: editor.getValue() 
+                window.chrome.webview.postMessage({
+                    type: 'CHANGED',
+                    value: editor.getValue()
                 });
             });
         });
@@ -136,4 +153,5 @@
         }
     </script>
 </body>
+
 </html>
