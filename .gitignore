@@ -1,0 +1,29 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docuser
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+
+# Database
+*.db
+*.db-journal
+
+# Logs
+*.log
+
+# Artifacts
+brain/
+implementation_plan.md
+task.md
+walkthrough.md
+phase2_plan.md
+phase3_plan.md
+phase2_walkthrough.md
+phase3_walkthrough.md

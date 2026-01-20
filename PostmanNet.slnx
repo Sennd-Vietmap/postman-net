@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PostmanNet.CLI/PostmanNet.CLI.csproj" />
+    <Project Path="src/PostmanNet.Core/PostmanNet.Core.csproj" />
+    <Project Path="src/PostmanNet.UI/PostmanNet.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PostmanNet.Tests/PostmanNet.Tests.csproj" />
+  </Folder>
+</Solution>
