@@ -12,11 +12,11 @@ public partial class MainForm : Form
     private readonly ScriptEngine _scriptEngine;
     
     private SplitContainer mainSplitContainer;
-    private SplitContainer rightSplitContainer;
     private SidebarControl sidebarControl;
     private TabControl requestTabControl;
     private StatusStrip statusStrip;
     private ToolStripStatusLabel statusLabel;
+    private Panel rightPanel;
     
     public MainForm()
     {
@@ -58,25 +58,49 @@ public partial class MainForm : Form
         sidebarControl.RunCollectionRequested += OnRunCollection;
         mainSplitContainer.Panel1.Controls.Add(sidebarControl);
         
-        // Right split container (Request | Response)
-        rightSplitContainer = new SplitContainer
+        // Right Panel
+        rightPanel = new Panel
         {
-            Dock = DockStyle.Fill,
-            Orientation = Orientation.Horizontal,
-            SplitterDistance = 400
+            Dock = DockStyle.Fill
         };
         
         // Request tab control
         requestTabControl = new TabControl
         {
-            Dock = DockStyle.Fill
+            Dock = DockStyle.Fill,
+            Padding = new Point(10, 3)
         };
-        rightSplitContainer.Panel1.Controls.Add(requestTabControl);
+        
+        var tabContextMenu = new ContextMenuStrip();
+        var closeTabItem = new ToolStripMenuItem("Close Tab");
+        closeTabItem.Click += (s, e) => CloseSelectedTab();
+        tabContextMenu.Items.Add(closeTabItem);
+        
+        var closeOtherTabsItem = new ToolStripMenuItem("Close Other Tabs");
+        closeOtherTabsItem.Click += (s, e) => CloseOtherTabs();
+        tabContextMenu.Items.Add(closeOtherTabsItem);
+        
+        requestTabControl.ContextMenuStrip = tabContextMenu;
+        requestTabControl.MouseClick += (s, e) => {
+            if (e.Button == MouseButtons.Middle)
+            {
+                for (int i = 0; i < requestTabControl.TabCount; i++)
+                {
+                    if (requestTabControl.GetTabRect(i).Contains(e.Location))
+                    {
+                        requestTabControl.TabPages.RemoveAt(i);
+                        break;
+                    }
+                }
+            }
+        };
+        
+        rightPanel.Controls.Add(requestTabControl);
         
         // Add initial tab
         AddNewRequestTab();
         
-        mainSplitContainer.Panel2.Controls.Add(rightSplitContainer);
+        mainSplitContainer.Panel2.Controls.Add(rightPanel);
         
         // Status bar
         statusStrip = new StatusStrip();
@@ -139,7 +163,40 @@ public partial class MainForm : Form
     
     private void OnRequestSelected(object? sender, Request request)
     {
+        // Try to find if a tab for this request is already open
+        foreach (TabPage page in requestTabControl.TabPages)
+        {
+            if (page.Controls[0] is RequestPanel panel && panel.CurrentRequest.Id == request.Id)
+            {
+                requestTabControl.SelectedTab = page;
+                return;
+            }
+        }
+        
         AddNewRequestTab(request);
+    }
+    
+    private void CloseSelectedTab()
+    {
+        if (requestTabControl.SelectedTab != null)
+        {
+            requestTabControl.TabPages.Remove(requestTabControl.SelectedTab);
+        }
+    }
+    
+    private void CloseOtherTabs()
+    {
+        var selected = requestTabControl.SelectedTab;
+        if (selected == null) return;
+        
+        var toRemove = requestTabControl.TabPages.Cast<TabPage>()
+            .Where(p => p != selected)
+            .ToList();
+            
+        foreach (var page in toRemove)
+        {
+            requestTabControl.TabPages.Remove(page);
+        }
     }
     
     private void OnNewRequest(object? sender, EventArgs e)

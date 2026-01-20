@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background-color: #1e1e1e; }
+        #container { height: 100%; width: 100%; }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.js"></script>
+    <script>
+        require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
+        
+        var editor;
+        
+        require(['vs/editor/editor.main'], function() {
+            // Define pm API structure for IntelliSense
+            monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({
+                noSemanticValidation: false,
+                noSyntaxValidation: false
+            });
+
+            monaco.languages.typescript.javascriptDefaults.setCompilerOptions({
+                target: monaco.languages.typescript.ScriptTarget.ES6,
+                allowNonTsExtensions: true
+            });
+
+            const pmLibSource = `
+                declare namespace pm {
+                    /**
+                     * Manage environment variables.
+                     */
+                    const environment: {
+                        get(key: string): string;
+                        set(key: string, value: string): void;
+                        unset(key: string): void;
+                        clear(): void;
+                    };
+                    /**
+                     * Manage global variables.
+                     */
+                    const globals: {
+                        get(key: string): string;
+                        set(key: string, value: string): void;
+                        unset(key: string): void;
+                        clear(): void;
+                    };
+                    /**
+                     * Unified variable access (Collection > Environment > Global).
+                     */
+                    const variables: {
+                        get(key: string): string;
+                        set(key: string, value: string): void;
+                    };
+                    /**
+                     * Information about the current request.
+                     */
+                    const request: {
+                        url: string;
+                        method: string;
+                        headers: any;
+                        body: any;
+                    };
+                    /**
+                     * Information about the response.
+                     */
+                    const response: {
+                        code: number;
+                        status: string;
+                        headers: any;
+                        responseTime: number;
+                        responseSize: number;
+                        text(): string;
+                        json(): any;
+                    };
+                    /**
+                     * Create a test case.
+                     */
+                    function test(name: string, testFunction: () => void): void;
+                    /**
+                     * Create an assertion.
+                     */
+                    function expect(value: any): {
+                        to: {
+                            equal(expected: any): void;
+                            be: {
+                                true(): void;
+                                false(): void;
+                            };
+                            have: {
+                                status(code: number): void;
+                                property(name: string): void;
+                            };
+                        };
+                    };
+                }
+            `;
+            
+            monaco.languages.typescript.javascriptDefaults.addExtraLib(pmLibSource, 'pm.d.ts');
+
+            editor = monaco.editor.create(document.getElementById('container'), {
+                value: '',
+                language: 'javascript',
+                theme: 'vs-dark',
+                automaticLayout: true,
+                fontSize: 14,
+                minimap: { enabled: false },
+                scrollbar: {
+                    vertical: 'auto',
+                    horizontal: 'auto'
+                }
+            });
+
+            // Notify C# that editor is ready
+            window.chrome.webview.postMessage({ type: 'READY' });
+
+            // Send value changes back to C#
+            editor.getModel().onDidChangeContent((e) => {
+                window.chrome.webview.postMessage({ 
+                    type: 'CHANGED', 
+                    value: editor.getValue() 
+                });
+            });
+        });
+
+        function setValue(val) {
+            if (editor) {
+                editor.setValue(val);
+            }
+        }
+
+        function getValue() {
+            return editor ? editor.getValue() : '';
+        }
+    </script>
+</body>
+</html>

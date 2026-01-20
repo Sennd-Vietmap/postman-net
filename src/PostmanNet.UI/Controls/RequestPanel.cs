@@ -27,8 +27,8 @@ public class RequestPanel : UserControl
     private ComboBox authTypeComboBox;
     private Panel authSettingsPanel;
     private BodyEditor bodyEditor;
-    private TextBox preRequestScriptTextBox;
-    private TextBox testsScriptTextBox;
+    private MonacoEditor preRequestScriptEditor;
+    private MonacoEditor testsScriptEditor;
     private TestResultsPanel testResultsPanel;
     private RichTextBox responseTextBox;
     private Label statusLabel;
@@ -142,28 +142,20 @@ public class RequestPanel : UserControl
         
         // Pre-request Script tab
         preRequestScriptTabPage = new TabPage("Pre-request Script");
-        preRequestScriptTextBox = new TextBox
+        preRequestScriptEditor = new MonacoEditor
         {
-            Dock = DockStyle.Fill,
-            Multiline = true,
-            Font = new Font("Consolas", 10),
-            ScrollBars = ScrollBars.Both,
-            PlaceholderText = "// JavaScript code to execute before sending the request\npm.environment.set('variable', 'value');"
+            Dock = DockStyle.Fill
         };
-        preRequestScriptTabPage.Controls.Add(preRequestScriptTextBox);
+        preRequestScriptTabPage.Controls.Add(preRequestScriptEditor);
         requestTabControl.TabPages.Add(preRequestScriptTabPage);
         
         // Tests tab
         testsTabPage = new TabPage("Tests");
-        testsScriptTextBox = new TextBox
+        testsScriptEditor = new MonacoEditor
         {
-            Dock = DockStyle.Fill,
-            Multiline = true,
-            Font = new Font("Consolas", 10),
-            ScrollBars = ScrollBars.Both,
-            PlaceholderText = "// JavaScript code to test the response\npm.test('Status is 200', () => {\n    pm.expect(pm.response.code).to.equal(200);\n});"
+            Dock = DockStyle.Fill
         };
-        testsTabPage.Controls.Add(testsScriptTextBox);
+        testsTabPage.Controls.Add(testsScriptEditor);
         requestTabControl.TabPages.Add(testsTabPage);
         
         // Test Results tab
@@ -218,8 +210,8 @@ public class RequestPanel : UserControl
         bodyEditor.BodyContent = CurrentRequest.Body ?? string.Empty;
         
         // Load scripts
-        preRequestScriptTextBox.Text = CurrentRequest.PreRequestScript ?? string.Empty;
-        testsScriptTextBox.Text = CurrentRequest.TestScript ?? string.Empty;
+        preRequestScriptEditor.TextContent = CurrentRequest.PreRequestScript ?? string.Empty;
+        testsScriptEditor.TextContent = CurrentRequest.TestScript ?? string.Empty;
 
         // Load auth
         authTypeComboBox.SelectedItem = CurrentRequest.Auth.Type.ToString();
@@ -310,8 +302,8 @@ public class RequestPanel : UserControl
             CurrentRequest.Body = bodyEditor.BodyContent;
             
             // Get scripts
-            CurrentRequest.PreRequestScript = preRequestScriptTextBox.Text;
-            CurrentRequest.TestScript = testsScriptTextBox.Text;
+            CurrentRequest.PreRequestScript = preRequestScriptEditor.TextContent;
+            CurrentRequest.TestScript = testsScriptEditor.TextContent;
             
             // Execute pre-request script
             if (!string.IsNullOrWhiteSpace(CurrentRequest.PreRequestScript))
