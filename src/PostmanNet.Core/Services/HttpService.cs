@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text;
@@ -12,6 +13,12 @@ public class HttpService
 {
     private readonly HttpClient _httpClient;
     
+    public HttpService(HttpClient httpClient)
+    {
+        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+    }
+
+    // Parameterless constructor for production use
     public HttpService()
     {
         _httpClient = new HttpClient(new HttpClientHandler
@@ -24,6 +31,7 @@ public class HttpService
             Timeout = TimeSpan.FromSeconds(30)
         };
     }
+    
     
     /// <summary>
     /// Send an HTTP request and return the response

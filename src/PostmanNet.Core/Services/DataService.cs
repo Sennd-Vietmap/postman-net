@@ -7,7 +7,7 @@ namespace PostmanNet.Core.Services;
 /// <summary>
 /// Service for data persistence using LiteDB
 /// </summary>
-public class DataService : IDisposable
+public class DataService : IDataService
 {
     private readonly LiteDatabase _database;
     private readonly ILiteCollection<Collection> _collections;

@@ -12,10 +12,10 @@ namespace PostmanNet.Core.Services;
 public class ScriptEngine
 {
     private readonly VariableResolver _variableResolver;
-    private readonly DataService _dataService;
+    private readonly IDataService _dataService;
     private readonly List<TestResult> _testResults = new();
     
-    public ScriptEngine(VariableResolver variableResolver, DataService dataService)
+    public ScriptEngine(VariableResolver variableResolver, IDataService dataService)
     {
         _variableResolver = variableResolver;
         _dataService = dataService;
@@ -118,9 +118,9 @@ public class ScriptEngine
     private class EnvironmentApi
     {
         private readonly VariableResolver _resolver;
-        private readonly DataService _dataService;
+        private readonly IDataService _dataService;
         
-        public EnvironmentApi(VariableResolver resolver, DataService dataService)
+        public EnvironmentApi(VariableResolver resolver, IDataService dataService)
         {
             _resolver = resolver;
             _dataService = dataService;
@@ -155,9 +155,9 @@ public class ScriptEngine
     private class GlobalsApi
     {
         private readonly VariableResolver _resolver;
-        private readonly DataService _dataService;
+        private readonly IDataService _dataService;
         
-        public GlobalsApi(VariableResolver resolver, DataService dataService)
+        public GlobalsApi(VariableResolver resolver, IDataService dataService)
         {
             _resolver = resolver;
             _dataService = dataService;

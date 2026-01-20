@@ -1,11 +1,16 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
 using PostmanNet.Core.Models;
 
 namespace PostmanNet.UI.Controls;
 
 public class TestResultsPanel : UserControl
 {
-    private ListView testListView;
-    private Label summaryLabel;
+    private ListView testListView = null!;
+    private Label summaryLabel = null!;
     
     public TestResultsPanel()
     {
